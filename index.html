@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bengü'ye Özel VIP Aşk Testi 💗</title>
+<style>
+:root{--gold:#e8c77a;--pink:#ff7eae;--wine:#3b1028;--cream:#fff3df}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Georgia,serif;color:var(--cream);background:radial-gradient(circle at 15% 10%,#74304e 0,transparent 32%),radial-gradient(circle at 90% 85%,#5b2546 0,transparent 30%),linear-gradient(135deg,#170b19,#321225 55%,#180d20);display:flex;justify-content:center;padding:22px 14px;overflow-x:hidden}
+.wrap{width:min(680px,100%);position:relative}
+.panel{border:1px solid rgba(232,199,122,.7);border-radius:25px;padding:25px 20px;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035));box-shadow:0 18px 60px #09040c99,inset 0 0 25px #e8c77a12;backdrop-filter:blur(10px)}
+.top{text-align:center;margin-bottom:20px}
+.crown{font-size:28px;filter:drop-shadow(0 0 10px #e8c77a)}
+h1{font-size:clamp(27px,7vw,42px);margin:8px 0;color:var(--gold);letter-spacing:1px;text-shadow:0 0 20px #e8c77a55}
+.sub{color:#f6c8d9;font-size:15px}
+.progress{height:7px;background:#ffffff20;border-radius:20px;overflow:hidden;margin:18px 0}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#f58bb4,var(--gold));transition:width .35s}
+.meta{display:flex;justify-content:space-between;color:#f1d9b9;font-size:13px}
+.question{font-size:22px;line-height:1.35;text-align:center;margin:22px 0}
+.answers{display:grid;gap:11px}
+.answer{width:100%;border:1px solid #e8c77a88;border-radius:15px;padding:14px 15px;text-align:left;color:#fff4e8;background:linear-gradient(100deg,#ffffff12,#ffffff07);font-size:16px;cursor:pointer;transition:.2s}
+.answer:hover{transform:translateY(-2px);border-color:var(--pink);background:#ff7eae20}
+.answer:disabled{cursor:default;opacity:.85}
+.answer.correct{background:#27784d55;border-color:#83e2a8}
+.answer.wrong{background:#9b354755;border-color:#ff9bad}
+.feedback{text-align:center;min-height:28px;margin:15px 0;color:#ffd7e5;font-size:16px}
+.next,.start{display:block;margin:15px auto 0;border:0;border-radius:30px;padding:13px 26px;font-weight:bold;font-size:16px;color:#351323;background:linear-gradient(100deg,#f6b5cb,#f0d58d);box-shadow:0 6px 22px #e8c77a30;cursor:pointer}
+.small{text-align:center;color:#d8b8c7;font:12px Arial,sans-serif;margin-top:18px}
+.hide{display:none!important}
+#final{text-align:center}
+.score{font-size:46px;color:var(--gold);margin:18px}
+.hearts{position:fixed;top:-30px;z-index:5;pointer-events:none;animation:fall linear forwards;font-size:24px;text-shadow:0 0 12px #ff9fcb}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:0}}
+iframe{width:1px;height:1px;position:absolute;left:-9999px}
+#playFallback{display:none;margin:14px auto;color:#351323;background:var(--gold);border:0;border-radius:20px;padding:10px 16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <section class="panel" id="quiz">
+  <div class="top"><div class="crown">♛</div><h1>Bengü'ye Özel</h1><div class="sub">VIP Aşk Testi · 18 özel soru 💗</div></div>
+  <div class="meta"><span id="counter">1 / 18</span><span id="points">Puan: 0</span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="next hide" id="next">Sonraki soru ✨</button>
+  <div class="small">Her doğru cevapta kalpler yağar. Son soruda aşk puanın belli olur. ✨</div>
+ </section>
+ <section class="panel hide" id="final">
+  <div class="crown">♛ 💗 ♛</div><h1>Test Tamamlandı!</h1>
+  <div class="score" id="score"></div>
+  <p id="message"></p>
+  <p style="color:#f2cc8f">Birlikte nice güzel anılara…</p>
+  <button class="start" onclick="location.reload()">Tekrar çöz 💞</button>
+ </section>
+ <button id="playFallback">Şarkıyı aç ▶</button>
+ <div class="small">Şarkı, ilk doğru cevabında başlatılmayı dener. Telefonun YouTube otomatik oynatmayı engellerse “Şarkıyı aç” düğmesine dokun.</div>
+</div>
+<div id="yt"></div>
+<script>
+const songId="2HVp_rI1Tzk";
+let songStarted=false,score=0,index=0;
+const questions=[
+{q:"Bizim ilişkimizin başlangıç tarihi ne?",a:["8 Mayıs","1 Mart","8 Haziran","14 Şubat","1 Eylül"],c:0},
+{q:"Bengü ile hangi ortamda tanışıklığımızı her gün sürdürüyoruz?",a:["Aynı sınıfta","Aynı iş yerinde","Aynı takımda","Aynı kursta","Aynı apartmanda"],c:0},
+{q:"Bengü'nün adının yanında kullandığı ikinci adı ne?",a:["Zehra","Elif","Zeynep","Eylül","Merve"],c:0},
+{q:"Bengü ile okulda yapmak istediğimiz tatlı şeylerden biri ne?",a:["El ele tutuşmak","Birlikte sınava girmek","Aynı sırayı taşımak","Tahtayı silmek","Ders anlatmak"],c:0},
+{q:"Okulda birbirimize yakın olmak için ikimizin de istediği şey neydi?",a:["Sarılmak","Aynı çantayı kullanmak","Aynı ayakkabıyı giymek","Aynı kitabı okumak","Aynı kulübe katılmak"],c:0},
+{q:"Bengü ile ilgili konuşurken en çok hangi özel günü hatırlatıyorum?",a:["8 Mayıs'ı","23 Nisan'ı","19 Mayıs'ı","Yılbaşını","Karne gününü"],c:0},
+{q:"Bengü'nün benimle aynı olduğu okul detayı hangisi?",a:["Aynı sınıfta olmamız","Aynı sırada oturmamız","Aynı servise binmemiz","Aynı kulüpte olmamız","Aynı mahallede okumamız"],c:0},
+{q:"Bengü'ye özel hazırladığımız bu testin amacı ne?",a:["Güzel anılarımızı hatırlamak","Ders notlarını hesaplamak","Bir yarışma kazanmak","Okul ödevi yapmak","Şarkı listesi hazırlamak"],c:0},
+{q:"Bengü ile okulda el ele tutuşma fikrini kimler istemişti?",a:["İkimiz de","Sadece ben","Sadece Bengü","Arkadaşlarımız","Öğretmenimiz"],c:0},
+{q:"Bengü'ye hazırladığım sürprizde doğru cevaplardan sonra ne olsun istedim?",a:["Kalpler yağsın","Ekran kararsın","Test kapansın","Puan silinsin","Yeni pencere açılsın"],c:0},
+{q:"Doğru cevaplarda çalmasını istediğim şey ne?",a:["Gönderdiğim YouTube şarkısı","Bir haber yayını","Alarm sesi","Ders zili","Sessizlik"],c:0},
+{q:"Bu testte her soru kaç seçenekli?",a:["5","2","3","4","6"],c:0},
+{q:"Bengü için hazırladığımız testin tasarımı nasıl olsun istedim?",a:["Renkli ve VIP","Sade ve siyah-beyaz","Sadece yazıdan oluşan","Resimsiz ve düz","Tamamen resmi"],c:0},
+{q:"İlişkimizin başlangıcını hangi ayda kutluyoruz?",a:["Mayıs","Ocak","Şubat","Ağustos","Aralık"],c:0},
+{q:"Bengü ile ilgili bu soruların hangileri seçildi?",a:["Sadece güzel ve olumlu anılar","Sadece tartışmalar","Sadece okul notları","Sadece alışveriş","Sadece zor sorular"],c:0},
+{q:"Bengü'ye hazırlanan testte doğru cevap verince hangi animasyon olacak?",a:["Kalp yağmuru","Kar yağışı","Yıldız kayması","Konfeti yerine yağmur","Ekran sallanması"],c:0},
+{q:"Bu sürprizin başrolünde kim var?",a:["Bengü","Bir öğretmen","Bir futbolcu","Bir şarkıcı","Bir oyun karakteri"],c:0},
+{q:"Bu testin sonunda neyi kutluyoruz?",a:["Birlikte biriktirdiğimiz güzel anıları","Sınav haftasını","Yeni ders dönemini","Bir oyun turnuvasını","Alışveriş listesini"],c:0}
+];
+function startSong(){
+ if(songStarted)return;
+ songStarted=true;
+ const frame=document.createElement("iframe");
+ frame.allow="autoplay; encrypted-media";
+ frame.src=`https://www.youtube-nocookie.com/embed/${songId}?autoplay=1&loop=1&playlist=${songId}`;
+ document.getElementById("yt").appendChild(frame);
+ document.getElementById("playFallback").style.display="block";
+}
+document.getElementById("playFallback").onclick=()=>window.open(`https://www.youtube.com/shorts/${songId}`,"_blank");
+function hearts(){
+ const symbols=["💗","💖","💕","💘","❤️","💝"];
+ for(let i=0;i<24;i++){const h=document.createElement("div");h.className="hearts";h.textContent=symbols[Math.floor(Math.random()*symbols.length)];h.style.left=Math.random()*100+"vw";h.style.animationDuration=(2.2+Math.random()*2.3)+"s";h.style.fontSize=(18+Math.random()*20)+"px";document.body.appendChild(h);setTimeout(()=>h.remove(),4800)}
+}
+function render(){
+ const item=questions[index];
+ document.getElementById("counter").textContent=`${index+1} / ${questions.length}`;
+ document.getElementById("points").textContent=`Puan: ${score}`;
+ document.getElementById("bar").style.width=`${index/questions.length*100}%`;
+ document.getElementById("question").textContent=item.q;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").classList.add("hide");
+ const area=document.getElementById("answers");area.innerHTML="";
+ item.a.forEach((choice,i)=>{
+  const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+") "+choice;
+  b.onclick=()=>choose(i,b);area.appendChild(b);
+ });
+}
+function choose(choice,button){
+ const item=questions[index],buttons=[...document.querySelectorAll(".answer")];
+ buttons.forEach(b=>b.disabled=true);
+ if(choice===item.c){score++;button.classList.add("correct");document.getElementById("feedback").textContent="Bildinnn! 💗 Kalpler senin için yağıyor!";hearts();startSong();}
+ else{button.classList.add("wrong");buttons[item.c].classList.add("correct");document.getElementById("feedback").textContent="Canın sağ olsun 💕 Doğru cevap yeşil renkte."}
+ document.getElementById("points").textContent=`Puan: ${score}`;
+ document.getElementById("next").classList.remove("hide");
+}
+document.getElementById("next").onclick=()=>{
+ index++;
+ if(index<questions.length)render();
+ else{
+  document.getElementById("quiz").classList.add("hide");
+  document.getElementById("final").classList.remove("hide");
+  document.getElementById("bar").style.width="100%";
+  document.getElementById("score").textContent=`${score} / ${questions.length} 💗`;
+  document.getElementById("message").textContent=score===18?"Hepsini bildin! Güzel anılarınız hep çoğalsın. 💖": "Her cevap bir anı… Güzel günleriniz çoğalsın! 💞";
+  hearts();
+ }
+};
+render();
+</script>
+</body>
+</html>
